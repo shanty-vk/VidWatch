@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101426">
+<title>VidWatch</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1020;color:#f5f5ff;font-family:Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0}
+.app{max-width:1050px;margin:auto;padding:22px}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 0 25px;border-bottom:1px solid #292d43}
+.logo{font-size:25px;font-weight:900;letter-spacing:1px}
+.logo span{color:#9585ff}
+.sub{font-size:11px;color:#9299b3;margin-top:5px}
+.btn{padding:12px 17px;border-radius:10px;font-weight:bold}
+.purple{background:#7665ef;color:white}
+.dark{background:#252a42;color:white}
+.red{background:#572b3b;color:#ff9bad}
+.hero{margin:25px 0;background:linear-gradient(120deg,#28234f,#5143a0);padding:30px;border-radius:19px}
+.hero h1{font-size:32px;margin:0 0 9px}
+.hero p{color:#c7c2ed;font-size:13px}
+.stats{display:flex;gap:12px;margin:20px 0}
+.stat{background:#191e32;border:1px solid #2c324b;padding:17px;border-radius:13px;flex:1}
+.stat small{color:#939bb4}
+.stat strong{display:block;font-size:25px;margin-top:7px}
+.section{margin-top:25px}
+.section h2{font-size:19px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card{background:#191e32;border:1px solid #2c324b;border-radius:14px;overflow:hidden}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#252a42}
+.cardbody{padding:13px}
+.title{font-size:13px;font-weight:bold;line-height:1.5;min-height:39px}
+.timer{font-size:11px;color:#b0a5ff;margin:10px 0}
+.card button{width:100%;padding:10px;border-radius:8px;background:#39316f;color:white;font-weight:bold}
+.empty{grid-column:1/-1;text-align:center;padding:45px 10px;color:#9299b3;background:#191e32;border-radius:14px}
+.overlay{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:15px;z-index:10}
+.modal{width:100%;max-width:440px;background:#191e32;border:1px solid #363b57;border-radius:17px;padding:22px;max-height:90vh;overflow:auto}
+.modal h2{margin:0 0 15px}
+.close{float:right;background:#303650;color:white;border-radius:8px;padding:8px 12px}
+.option{display:block;width:100%;text-align:left;margin:9px 0;padding:15px;background:#272d47;color:white;border-radius:10px;font-weight:bold}
+.option small{display:block;color:#9ca5c0;font-weight:normal;margin-top:5px}
+label{display:block;font-size:12px;font-weight:bold;margin:17px 0 7px}
+input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #3a405c;background:#101629;color:white;outline:none}
+input:focus,select:focus{border-color:#9585ff}
+.row{display:flex;gap:9px}
+.row>*{flex:1;min-width:0}
+.preview{display:flex;gap:10px;align-items:center;background:#272d47;padding:9px;border-radius:9px;margin-top:12px}
+.preview img{width:90px;border-radius:6px}
+.preview div{font-size:12px}
+.actions{display:flex;gap:8px;margin-top:17px}
+.actions button{flex:1}
+.listitem{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #30364c}
+.listitem img{width:75px;border-radius:6px}
+.listitem div{flex:1;min-width:0;font-size:12px}
+.listitem strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.listitem small{color:#a9b0c6}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:white;color:#222;padding:12px 18px;border-radius:10px;display:none;z-index:30;font-size:13px}
+.player{position:fixed;inset:0;background:#050713f5;z-index:20;display:none;align-items:center;justify-content:center;padding:15px}
+.playerbox{width:min(850px,100%)}
+.player iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
+.playerhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+footer{margin-top:35px;padding:20px 0;color:#68728d;font-size:11px;border-top:1px solid #292d43}
+@media(max-width:650px){.app{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.hero{padding:23px}.hero h1{font-size:26px}.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:20px}.cardbody{padding:9px}.title{font-size:11px}.toolbar{align-items:center}.btn{padding:10px 12px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo">VID<span>WATCH</span><div class="sub">FAMILY VIDEO MANAGEMENT</div></div>
+ <button class="btn dark" onclick="kidsMode()">▶ Kids Mode</button>
+</header>
+
+<div class="hero">
+ <h1>Manage your videos.</h1>
+ <p>Kelola video pilihan keluarga dengan masa aktif otomatis.</p>
+ <button class="btn purple" onclick="openMenu()">＋ Upload / Manage</button>
+</div>
+
+<div class="stats">
+ <div class="stat"><small>VIDEO AKTIF</small><strong id="count">0</strong></div>
+ <div class="stat"><small>SEGERA HABIS</small><strong id="ending">0</strong></div>
+</div>
+
+<div class="section">
+ <div class="toolbar">
+  <h2>Daftar Video</h2>
+  <span class="sub" id="total"></span>
+ </div>
+ <div class="grid" id="videos"></div>
+</div>
+<footer>VIDWATCH • Local Storage • Single HTML</footer>
+</div>
+
+<!-- MENU -->
+<div class="overlay" id="menu">
+ <div class="modal">
+  <button class="close" onclick="closeModal('menu')">✕</button>
+  <h2>Video Management</h2>
+  <button class="option" onclick="showUpload()">＋ Upload Video<small>Tambahkan link YouTube dan atur masa aktif.</small></button>
+  <button class="option" onclick="showDelete()">⌫ Delete Video<small>Hapus video dari daftar tontonan.</small></button>
+ </div>
+</div>
+
+<!-- UPLOAD -->
+<div class="overlay" id="upload">
+ <div class="modal">
+  <button class="close" onclick="closeModal('upload')">✕</button>
+  <h2>Upload Video</h2>
+  <label>Link YouTube</label>
+  <input id="url" placeholder="https://youtube.com/watch?v=..." oninput="previewVideo()">
+  <div class="preview" id="preview" style="display:none">
+   <img id="thumb" alt="">
+   <div><strong id="videoTitle">Mengambil judul...</strong><br><small>Pratinjau video</small></div>
+  </div>
+  <label>Masa aktif video</label>
+  <select id="duration" onchange="customToggle()">
+   <option value="1">1 jam</option>
+   <option value="3">3 jam</option>
+   <option value="6">6 jam</option>
+   <option value="12">12 jam</option>
+   <option value="24" selected>24 jam</option>
+   <option value="72">3 hari</option>
+   <option value="custom">Custom</option>
+  </select>
+  <div id="custom" style="display:none">
+   <label>Jumlah waktu</label>
+   <div class="row">
+    <input type="number" id="customNumber" value="2" min="1">
+    <select id="customUnit"><option value="1">Jam</option><option value="24">Hari</option></select>
+   </div>
+  </div>
+  <button class="btn purple" style="width:100%;margin-top:20px" onclick="addVideo()">Tambahkan Video</button>
+  <p class="sub" id="message"></p>
+ </div>
+</div>
+
+<!-- DELETE -->
+<div class="overlay" id="delete">
+ <div class="modal">
+  <button class="close" onclick="closeModal('delete')">✕</button>
+  <h2>Delete Video</h2>
+  <div id="deleteList"></div>
+ </div>
+</div>
+
+<!-- PLAYER -->
+<div class="player" id="player">
+ <div class="playerbox">
+  <div class="playerhead"><strong id="playingTitle"></strong><button class="btn red" onclick="stopPlayer()">Tutup ✕</button></div>
+  <div id="frame"></div>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY="vidwatch_v3";
+let metadata=null;
+let lookupTimer=null;
+
+function getVideos(){
+ try{return JSON.parse(localStorage.getItem(KEY)||"[]")}
+ catch(e){return []}
+}
+function saveVideos(v){localStorage.setItem(KEY,JSON.stringify(v))}
+function getId(value){
+ try{
+  const u=new URL(value.trim());
+  let id="";
+  if(u.hostname==="youtu.be")id=u.pathname.split("/").filter(Boolean)[0]||"";
+  else if(u.hostname.includes("youtube.com")){
+   id=u.searchParams.get("v")||"";
+   if(!id){
+    const p=u.pathname.split("/").filter(Boolean);
+    if(["embed","shorts","live"].includes(p[0]))id=p[1]||"";
+   }
+  }
+  return /^[\w-]{11}$/.test(id)?id:null;
+ }catch(e){return null}
+}
+function clean(){
+ const v=getVideos().filter(x=>x.expires>Date.now());
+ saveVideos(v);return v;
+}
+function formatTime(ms){
+ if(ms<=0)return "Expired";
+ let s=Math.floor(ms/1000);
+ const d=Math.floor(s/86400);s%=86400;
+ const h=Math.floor(s/3600);s%=3600;
+ const m=Math.floor(s/60);s%=60;
+ if(d)return d+" hari "+h+" jam";
+ if(h)return h+" jam "+m+" menit";
+ if(m)return m+" menit "+s+" detik";
+ return s+" detik";
+}
+function openMenu(){show("menu")}
+function showUpload(){closeModal("menu");show("upload")}
+function showDelete(){closeModal("menu");renderDelete();show("delete")}
+function show(id){document.getElementById(id).style.display="flex"}
+function closeModal(id){document.getElementById(id).style.display="none"}
+function customToggle(){document.getElementById("custom").style.display=document.getElementById("duration").value==="custom"?"block":"none"}
+function toast(t){
+ const x=document.getElementById("toast");x.textContent=t;x.style.display="block";
+ setTimeout(()=>x.style.display="none",2500)
+}
+function previewVideo(){
+ clearTimeout(lookupTimer);metadata=null;
+ const id=getId(document.getElementById("url").value);
+ const p=document.getElementById("preview");
+ if(!id){p.style.display="none";return}
+ p.style.display="flex";
+ document.getElementById("thumb").src="https://i.ytimg.com/vi/"+id+"/hqdefault.jpg";
+ document.getElementById("videoTitle").textContent="Mengambil judul...";
+ lookupTimer=setTimeout(async()=>{
+  try{
+   let r=await fetch("https://noembed.com/embed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+id));
+   if(!r.ok)throw Error();
+   let d=await r.json();
+   if(!d.title)throw Error();
+   if(getId(document.getElementById("url").value)!==id)return;
+   metadata={id,title:d.title,thumb:d.thumbnail_url||"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg"};
+   document.getElementById("videoTitle").textContent=d.title;
+  }catch(e){
+   document.getElementById("videoTitle").textContent="Judul gagal diambil. Coba lagi.";
+  }
+ },500);
+}
+async function addVideo(){
+ const id=getId(document.getElementById("url").value);
+ if(!id){toast("Link YouTube tidak valid.");return}
+ const old=clean();
+ if(old.some(v=>v.id===id)){toast("Video sudah ada.");return}
+ let meta=metadata;
+ if(!meta||meta.id!==id){
+  try{
+   const r=await fetch("https://noembed.com/embed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+id));
+   const d=await r.json();
+   if(!d.title)throw Error();
+   meta={id,title:d.title,thumb:d.thumbnail_url||"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg"};
+  }catch(e){toast("Judul tidak bisa diambil. Coba lagi.");return}
+ }
+ let duration=document.getElementById("duration").value;
+ if(duration==="custom"){
+  const n=Number(document.getElementById("customNumber").value);
+  const unit=Number(document.getElementById("customUnit").value);
+  if(!Number.isFinite(n)||n<1||n>8760){toast("Durasi custom tidak valid.");return}
+  duration=n*unit;
+ }
+ const now=Date.now();
+ old.unshift({...meta,added:now,expires:now+Number(duration)*3600000});
+ saveVideos(old);
+ document.getElementById("url").value="";
+ document.getElementById("preview").style.display="none";
+ metadata=null;closeModal("upload");render();toast("Video berhasil ditambahkan!");
+}
+function render(){
+ const v=clean();
+ document.getElementById("count").textContent=v.length;
+ document.getElementById("ending").textContent=v.filter(x=>x.expires-Date.now()<3600000).length;
+ document.getElementById("total").textContent=v.length+" video";
+ const grid=document.getElementById("videos");
+ if(!v.length){grid.innerHTML='<div class="empty">Belum ada video.<br>Tambahkan video melalui tombol Upload / Manage.</div>';return}
+ grid.innerHTML=v.map(x=>`
+ <article class="card">
+  <img src="${x.thumb}" alt="">
+  <div class="cardbody">
+   <div class="title">${escapeText(x.title)}</div>
+   <div class="timer" data-timer="${x.id}">Sisa ${formatTime(x.expires-Date.now())}</div>
+   <button onclick="playVideo('${x.id}')">▶ Tonton</button>
+  </div>
+ </article>`).join("");
+}
+function renderDelete(){
+ const v=clean(),box=document.getElementById("deleteList");
+ if(!v.length){box.innerHTML='<div class="empty">Tidak ada video.</div>';return}
+ box.innerHTML=v.map(x=>`
+ <div class="listitem">
+  <img src="${x.thumb}" alt="">
+  <div><strong>${escapeText(x.title)}</strong><small>Sisa ${formatTime(x.expires-Date.now())}</small></div>
+  <button class="btn red" onclick="deleteVideo('${x.id}')">Hapus</button>
+ </div>`).join("");
+}
+function deleteVideo(id){
+ if(!confirm("Hapus video ini?"))return;
+ saveVideos(getVideos().filter(x=>x.id!==id));
+ render();renderDelete();toast("Video dihapus.");
+}
+function escapeText(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function playVideo(id){
+ const v=clean().find(x=>x.id===id);if(!v)return;
+ document.getElementById("playingTitle").textContent=v.title;
+ document.getElementById("frame").innerHTML='<iframe width="100%" src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+ show("player");
+}
+function stopPlayer(){closeModal("player");document.getElementById("frame").innerHTML=""}
+function kidsMode(){
+ const v=clean();
+ if(!v.length){toast("Belum ada video pilihan ibu.");return}
+ document.querySelector(".hero").style.display="none";
+ document.querySelector(".stats").style.display="none";
+ document.querySelector(".section h2").textContent="Video pilihan untukmu";
+ document.querySelector("header button").textContent="Kembali ke Admin";
+ document.querySelector("header button").onclick=()=>{
+  document.querySelector(".hero").style.display="block";
+  document.querySelector(".stats").style.display="flex";
+  document.querySelector(".section h2").textContent="Daftar Video";
+  document.querySelector("header button").textContent="▶ Kids Mode";
+  document.querySelector("header button").onclick=kidsMode;
+  render();
+ };
+ render();
+ toast("Kids Mode aktif. Untuk keluar, tekan tombol di atas.");
+}
+function tick(){
+ const now=Date.now();
+ document.querySelectorAll("[data-timer]").forEach(el=>{
+  const v=getVideos().find(x=>x.id===el.dataset.timer);
+  if(v)el.textContent="Sisa "+formatTime(v.expires-now);
+ });
+ const before=getVideos().length,after=clean().length;
+ if(before!==after){render();if(document.getElementById("delete").style.display==="flex")renderDelete()}
+ document.getElementById("ending").textContent=clean().filter(x=>x.expires-now<3600000).length;
+}
+render();
+setInterval(tick,1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){clean();render()}});
+</script>
+</body>
+</html>
